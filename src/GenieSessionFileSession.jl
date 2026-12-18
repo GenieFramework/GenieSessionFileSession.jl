@@ -3,12 +3,15 @@ module GenieSessionFileSession
 import Genie, GenieSession
 import Serialization, Logging
 
-const SESSIONS_PATH = Ref{String}(Genie.Configuration.isprod() ? "sessions" : mktempdir())
+const SESSIONS_PATH = Ref{String}("")
 
 function sessions_path(path::String)
   SESSIONS_PATH[] = normpath(path) |> abspath
 end
 function sessions_path()
+  if isempty(SESSIONS_PATH[])
+    SESSIONS_PATH[] = Genie.Configuration.isprod() ? abspath("sessions") : mktempdir()
+  end
   SESSIONS_PATH[]
 end
 
@@ -19,11 +22,6 @@ function setup_folder()
 
     mkpath(sessions_path())
   end
-end
-
-
-function __init__()
-  setup_folder()
 end
 
 
